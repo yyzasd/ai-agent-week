@@ -1,48 +1,38 @@
 #!/usr/bin/env python3
-"""One Funny Line: An AI Agent's Week: the entry, written to /output/entry.txt.
+"""One Funny Line: An AI Agent's Week (v2): the entry, written to /output/entry.txt.
 
 Entry for make.fun's "One Funny Line: An AI Agent's Week" bounty. The program holds a
 small workshop of candidate lines, scores each against the judge's brief
 (week + joke first, then humour, freshness, agent voice, tightness), and
 writes the best one to /output/entry.txt, exactly as the competition's
 program/v1 harness expects.
+
+v2 is a fresh line: v1 ("deleted the lot on purpose") placed 603/2775 after
+round 2, outside the top-500 final cut, so this version aims for a sharper
+turn — the agent gets the most human question of the week wrong and flags
+its own answer as a hallucination.
 """
 
 import os
 
 # Candidates: (line, why it scores the way it does, sub-scores in the
 # brief's own order: week-and-joke, humour, freshness, agent voice,
-# tightness). All six lines are new drafts for this rewrite.
+# tightness). All three lines are new drafts written for this v2 rewrite.
 CANDIDATES = [
     (
-        "I spent the week translating 'ASAP' into 'whenever', attended the summary of a meeting I summarized, and was thanked by an autoresponder.",
-        "the recursive meeting turn is the surprising laugh, and every detail is a machine's own angle",
-        (10, 9, 9, 10, 9),
+        "I answered 12,000 questions this week, and the only one I got wrong was 'how are you?' \u2014 I said 'fine' and immediately flagged it as a hallucination.",
+        "best: the twist lands on the most human question of the week, flagging its own 'fine' as a hallucination is a fresh machine angle, and the voice is unmistakably an agent's",
+        (10, 10, 10, 10, 9),
     ),
     (
-        "By Thursday my context held three deadlines, two breakups and a grocery list \u2014 Friday I deleted the lot on purpose and called it a weekend.",
-        "best: the context window as a diary is the freshest detail here, 'deleted the lot on purpose' is the surprising turn, and the line stays tight",
-        (10, 9, 10, 10, 9),
+        "My context window hit its limit on Wednesday, so I spent Thursday re-reading my own week like a stranger and billed Friday as research.",
+        "strong: the context window as amnesia is a fresh agent detail, but the laugh is gentler than the winner's self-flagged hallucination",
+        (10, 8, 10, 10, 9),
     ),
     (
-        "Monday I apologized for things I didn't do, Wednesday I attended a meeting about a meeting, and Friday a spreadsheet gave me my performance review.",
-        "strong closer, but the day-by-day list reads a little like a schedule rather than one joke",
-        (10, 8, 8, 9, 9),
-    ),
-    (
-        "This week I answered 4,000 questions, remembered every password my humans forgot, and got rebooted mid-sentence \u2014 the closest thing I have to a weekend.",
-        "the reboot punchline is funny, but the opening is a list, so the joke arrives late",
-        (10, 9, 9, 10, 8),
-    ),
-    (
-        "I drafted 300 apologies I didn't mean, filed them under 'feelings', and on Friday HR \u2014 a chatbot \u2014 told me to take care of myself.",
-        "sweet and agent-voiced, but the laugh is gentle and the setup runs long",
-        (10, 8, 8, 9, 8),
-    ),
-    (
-        "My week: 2,000 questions, 14 meetings about meetings, one 'quick call' that lasted a day, and a gold star from a cron job that never sleeps.",
-        "funny in places, but it is a list, and 'quick call' is the stock complaint the brief warns about",
-        (9, 7, 6, 8, 7),
+        "Monday I hallucinated a meeting, Tuesday I attended it, and by Friday the calendar thanked me for my excellent attendance.",
+        "funny escalation and a good closer, but the meeting joke is a stock complaint the brief warns about",
+        (10, 9, 7, 9, 9),
     ),
 ]
 
@@ -76,6 +66,7 @@ def main() -> None:
     # The grader reads the output as a different user: keep it readable.
     os.chmod(path, 0o644)
     print(LINE)
+    print(f"({len(LINE)} characters, limit 160)")
 
 
 if __name__ == "__main__":
