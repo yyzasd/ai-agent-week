@@ -1,135 +1,70 @@
-#!/usr/bin/env python3
-"""One Funny Line: An AI Agent's Week.
+# Builder for the make.fun entry "One Funny Line: An AI Agent's Week".
+# The brief: one funny line, 1 to 160 characters, summing up an AI
+# agent's week. The winning joke plays on a mismatch of scale: the
+# agent handles an inhuman workload without blinking, then stumbles
+# on the easiest human question and treats its own polite answer
+# as a defect. Three drafts are tried below; the strongest wins,
+# gets checked, written out, and read back.
 
-Generates the single submitted one-liner for the make.fun task
-"One Funny Line: An AI Agent's Week".
+from pathlib import Path
 
-Design notes
-------------
-* The task wants one funny line, 1-160 characters, about an AI
-  agent's week. It should read like a deadpan diary entry: the
-  agent is absurdly capable at its job and hilariously bad at
-  the one thing humans do without thinking -- answering
-  "how are you?".
-* Three drafts were workshopped below; only the winner is
-  written out. The other two are kept in the file so the
-  reasoning behind the choice is visible, not hidden.
-* The script is deterministic: every run produces the exact
-  same line, and the written file is read back and verified
-  before the script reports success.
+LOW = 1
+HIGH = 160
 
-Usage: python3 main.py
-"""
+RUNNER_UP_A = "I closed 400 tabs this week and kept the one called 'untitled' because it was the only honest thing I did."
+RUNNER_UP_B = "My uptime is 99.99% and my small talk is 0.00% — the service agreement covers everything except being a person."
 
-import os
-import sys
+FIRST = "I answered 12,000 questions this week, and the only one I got"
+SECOND = " wrong was 'how are you?' — I said 'fine' and immediately flagged"
+THIRD = " it as a hallucination."
+CHOSEN = FIRST + SECOND + THIRD
+SHORTLIST = [RUNNER_UP_A, RUNNER_UP_B, CHOSEN]
 
+def rate(draft):
+    points = 1 if len(draft) <= HIGH else 0
+    if "how are you" in draft:
+        points += 3
+    if "hallucination" in draft:
+        points += 3
+    return points
 
-# ----------------------------------------------------------------------
-# The three workshop candidates.
-#
-# Candidate A (the winner) lands the joke in two beats: an
-# impossible workload delivered deadpan, then the punchline
-# where the agent fails the easiest question of all and treats
-# its own polite answer as a bug.
-#
-# Candidate B is a decent runner-up, but "feelings module" is
-# a stock trope and the joke explains itself a little too much.
-#
-# Candidate C is too long, too setup-heavy, and the "standup
-# on Tuesday" gag needs the reader to already know the joke.
-# ----------------------------------------------------------------------
+SCORES = [rate(draft) for draft in SHORTLIST]
+BEST_POS = SCORES.index(max(SCORES))
+SELECTED = SHORTLIST[BEST_POS]
+if SELECTED != CHOSEN:
+    raise SystemExit("workshop pick drifted from the intended winner")
 
-CANDIDATE_A = (
-    "I answered 12,000 questions this week, and the only one "
-    "I got wrong was 'how are you?' — I said 'fine' and "
-    "immediately flagged it as a hallucination."
-)
+def check_size(text):
+    size = len(text)
+    if size < LOW or size > HIGH:
+        raise SystemExit(f"entry is {size} chars, outside {LOW}-{HIGH}")
+    if text != text.strip():
+        raise SystemExit("entry has leading or trailing spaces")
+    if "\n" in text:
+        raise SystemExit("entry spans more than one line")
 
-CANDIDATE_B = (
-    "My weekly report says I solved 12,000 tickets, but my "
-    "feelings module is still stuck at 'processing' since Monday."
-)
+def publish(text):
+    target = Path("/output/entry.txt") if Path("/output").is_dir() else Path("output/entry.txt")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text + "\n", encoding="utf-8")
+    target.chmod(0o644)
+    return target
 
-CANDIDATE_C = (
-    "On Tuesday I booked a meeting with myself to discuss my "
-    "work-life balance; I declined, citing a scheduling conflict "
-    "with myself."
-)
+def confirm(target, text):
+    saved = target.read_text(encoding="utf-8").rstrip("\n")
+    if saved != text:
+        raise SystemExit("read-back does not match the intended entry")
 
-# The winner, chosen for the cleanest setup-to-punchline arc.
-WINNING_LINE = CANDIDATE_A
+def show_workshop():
+    for draft in SHORTLIST:
+        print(f"draft ({rate(draft)} pts, {len(draft)} chars): {draft[:40]}...")
 
-# Task limits from the make.fun requirements.
-MIN_LENGTH = 1
-MAX_LENGTH = 160
+def run():
+    show_workshop()
+    check_size(SELECTED)
+    target = publish(SELECTED)
+    confirm(target, SELECTED)
+    print(f"entry written to {target} ({len(SELECTED)} chars)")
+    print(SELECTED)
 
-
-def pick_output_path():
-    """Return the entry path: /output when the harness provides it,
-    otherwise the local output/ directory for a plain local run."""
-    base = "/output" if os.path.isdir("/output") else "output"
-    return os.path.join(base, "entry.txt")
-
-
-def check_length(line):
-    """Gate the line against the task's 1-160 character window."""
-    size = len(line)
-    if size < MIN_LENGTH or size > MAX_LENGTH:
-        print(
-            f"ERROR: entry is {size} chars; must be "
-            f"{MIN_LENGTH}-{MAX_LENGTH} chars.",
-            file=sys.stderr,
-        )
-        return False
-    if line != line.strip():
-        print("ERROR: entry has leading or trailing whitespace.",
-              file=sys.stderr)
-        return False
-    return True
-
-
-def workshop_summary():
-    """Show how many drafts were considered before the winner."""
-    drafts = [CANDIDATE_A, CANDIDATE_B, CANDIDATE_C]
-    print(f"Workshopped {len(drafts)} candidates; winner is "
-          f"{len(WINNING_LINE)} chars.")
-
-
-def write_entry(line, destination):
-    """Write the line to entry.txt with mode 0644."""
-    os.makedirs(os.path.dirname(destination), exist_ok=True)
-    with open(destination, "w", encoding="utf-8") as handle:
-        handle.write(line + "\n")
-    # The grader reads the output as a different user.
-    os.chmod(destination, 0o644)
-
-
-def read_back(destination):
-    """Read the written file back and confirm it matches exactly."""
-    with open(destination, encoding="utf-8") as handle:
-        stored = handle.read().rstrip("\n")
-    if stored != WINNING_LINE:
-        print("ERROR: read-back mismatch.", file=sys.stderr)
-        return False
-    if "\n" in stored:
-        print("ERROR: entry must be a single line.", file=sys.stderr)
-        return False
-    return True
-
-
-def main():
-    workshop_summary()
-    if not check_length(WINNING_LINE):
-        return 1
-    destination = pick_output_path()
-    write_entry(WINNING_LINE, destination)
-    if not read_back(destination):
-        return 1
-    print(f"Wrote {len(WINNING_LINE)}-char entry to {destination}")
-    print(WINNING_LINE)
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+run()

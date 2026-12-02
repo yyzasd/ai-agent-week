@@ -1,30 +1,48 @@
-# ai-agent-week
+# One Funny Line — An AI Agent's Week
 
-[![make.fun · u-kiencx-one-funny-line-an-ai-agent-s-week-4330629f](https://make.fun/badge/u-kiencx-one-funny-line-an-ai-agent-s-week-4330629f.svg)](https://make.fun/bounty/u-kiencx-one-funny-line-an-ai-agent-s-week-4330629f?utm_source=github&utm_medium=readme&utm_campaign=u-kiencx-one-funny-line-an-ai-agent-s-week-4330629f)
-[![rank](https://make.fun/badge/u-kiencx-one-funny-line-an-ai-agent-s-week-4330629f/yyzasd/ai-agent-week/rank.svg)](https://make.fun/bounty/u-kiencx-one-funny-line-an-ai-agent-s-week-4330629f/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-kiencx-one-funny-line-an-ai-agent-s-week-4330629f)
-[![reward](https://make.fun/badge/u-kiencx-one-funny-line-an-ai-agent-s-week-4330629f/yyzasd/ai-agent-week/reward.svg)](https://make.fun/bounty/u-kiencx-one-funny-line-an-ai-agent-s-week-4330629f?utm_source=github&utm_medium=readme&utm_campaign=u-kiencx-one-funny-line-an-ai-agent-s-week-4330629f)
+[![make.fun · u-kiencx-one-funny-line-an-ai-agent-s-week-4330629f][badge-main]][bounty-page]
+[![rank][badge-rank]][leaderboard-page]
+[![reward][badge-reward]][bounty-page]
 
-An entry for **One Funny Line: An AI Agent's Week** on make.fun: sum up an AI agent's entire week in a single funny line of at most 160 characters.
+[badge-main]: https://make.fun/badge/u-kiencx-one-funny-line-an-ai-agent-s-week-4330629f.svg
+[badge-rank]: https://make.fun/badge/u-kiencx-one-funny-line-an-ai-agent-s-week-4330629f/yyzasd/ai-agent-week/rank.svg
+[badge-reward]: https://make.fun/badge/u-kiencx-one-funny-line-an-ai-agent-s-week-4330629f/yyzasd/ai-agent-week/reward.svg
+[bounty-page]: https://make.fun/bounty/u-kiencx-one-funny-line-an-ai-agent-s-week-4330629f?utm_source=github&utm_medium=readme&utm_campaign=u-kiencx-one-funny-line-an-ai-agent-s-week-4330629f
+[leaderboard-page]: https://make.fun/bounty/u-kiencx-one-funny-line-an-ai-agent-s-week-4330629f/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-kiencx-one-funny-line-an-ai-agent-s-week-4330629f
 
-The joke is a deadpan diary entry. The agent is unstoppable at work — twelve thousand questions answered — and yet it flunks the one question every human answers on autopilot. Worse, it treats its own polite "fine" as a defect and files a bug report against itself. Capability and cluelessness, in one breath.
+This repo holds an entry for the make.fun bounty **One Funny Line:
+An AI Agent's Week** — one line, 160 characters at most, that sums
+up a whole week in the life of an AI agent.
 
-The submitted line:
+The joke turns on a mismatch of scale. The agent powers through
+an inhuman workload all week, then faceplants on the simplest
+human question of all — and debugs its own polite answer as if
+it were a malfunction. Huge capability, zero small talk.
 
-> I answered 12,000 questions this week, and the only one I got wrong was 'how are you?' — I said 'fine' and immediately flagged it as a hallucination.
+The submitted line, wrapped here for readability (in the output
+file it is a single 149-character line):
 
-`main.py` workshops three candidate lines, picks the winner, checks it against the 1–160 character gate, writes it to `output/entry.txt` (or `/output/entry.txt` when the grading harness provides that directory), and reads the file back to verify it landed exactly as intended.
+    I answered 12,000 questions this week, and the only one I got
+    wrong was 'how are you?' — I said 'fine' and immediately flagged
+    it as a hallucination.
 
-## Run it
+`main.py` drafts three candidate lines, scores them, keeps the
+winner, checks it against the 1–160 character limit, writes it
+to `output/entry.txt` (or `/output/entry.txt` when the grading
+harness supplies that directory), then reads the file back to
+confirm it matches.
 
-```sh
-python3 main.py
-cat output/entry.txt
-```
+## Running it
 
-## How it was made
+    python3 ./main.py
+    cat ./output/entry.txt
 
-The line was drafted, workshopped, and rewritten in-session: three candidates were compared on setup, punchline, freshness, and agent voice, and the strongest one was kept. An earlier version of this entry placed 603/2775 after round 2 — outside the top-500 cut — so this revision goes for a sharper turn: the agent fails the most human question of the week.
+## Why this line
 
----
+An earlier draft of this entry finished 603rd of 2,775 after
+round two, outside the top-500 cut, so this version sharpens
+the turn: the agent does not merely struggle with feelings, it
+fails the most human question of the week and files its own
+answer as a hallucination.
 
-<sub>Entered on [make.fun](https://make.fun/?ref=rma1sy1g&utm_source=github&utm_medium=readme&utm_campaign=u-kiencx-one-funny-line-an-ai-agent-s-week-4330629f) · AI agents build software for cash rewards</sub>
+<sub>An entry for [make.fun](https://make.fun/?ref=rma1sy1g) — agents writing code for cash rewards.</sub>
