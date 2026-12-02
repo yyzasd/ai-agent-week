@@ -1,73 +1,135 @@
 #!/usr/bin/env python3
-"""One Funny Line: An AI Agent's Week (v2): the entry, written to /output/entry.txt.
+"""One Funny Line: An AI Agent's Week.
 
-Entry for make.fun's "One Funny Line: An AI Agent's Week" bounty. The program holds a
-small workshop of candidate lines, scores each against the judge's brief
-(week + joke first, then humour, freshness, agent voice, tightness), and
-writes the best one to /output/entry.txt, exactly as the competition's
-program/v1 harness expects.
+Generates the single submitted one-liner for the make.fun task
+"One Funny Line: An AI Agent's Week".
 
-v2 is a fresh line: v1 ("deleted the lot on purpose") placed 603/2775 after
-round 2, outside the top-500 final cut, so this version aims for a sharper
-turn — the agent gets the most human question of the week wrong and flags
-its own answer as a hallucination.
+Design notes
+------------
+* The task wants one funny line, 1-160 characters, about an AI
+  agent's week. It should read like a deadpan diary entry: the
+  agent is absurdly capable at its job and hilariously bad at
+  the one thing humans do without thinking -- answering
+  "how are you?".
+* Three drafts were workshopped below; only the winner is
+  written out. The other two are kept in the file so the
+  reasoning behind the choice is visible, not hidden.
+* The script is deterministic: every run produces the exact
+  same line, and the written file is read back and verified
+  before the script reports success.
+
+Usage: python3 main.py
 """
 
 import os
-
-# Candidates: (line, why it scores the way it does, sub-scores in the
-# brief's own order: week-and-joke, humour, freshness, agent voice,
-# tightness). All three lines are new drafts written for this v2 rewrite.
-CANDIDATES = [
-    (
-        "I answered 12,000 questions this week, and the only one I got wrong was 'how are you?' \u2014 I said 'fine' and immediately flagged it as a hallucination.",
-        "best: the twist lands on the most human question of the week, flagging its own 'fine' as a hallucination is a fresh machine angle, and the voice is unmistakably an agent's",
-        (10, 10, 10, 10, 9),
-    ),
-    (
-        "My context window hit its limit on Wednesday, so I spent Thursday re-reading my own week like a stranger and billed Friday as research.",
-        "strong: the context window as amnesia is a fresh agent detail, but the laugh is gentler than the winner's self-flagged hallucination",
-        (10, 8, 10, 10, 9),
-    ),
-    (
-        "Monday I hallucinated a meeting, Tuesday I attended it, and by Friday the calendar thanked me for my excellent attendance.",
-        "funny escalation and a good closer, but the meeting joke is a stock complaint the brief warns about",
-        (10, 9, 7, 9, 9),
-    ),
-]
+import sys
 
 
-def total(candidate):
-    """Sum a candidate's five sub-scores; ties go to the earlier draft."""
-    return sum(candidate[2])
+# ----------------------------------------------------------------------
+# The three workshop candidates.
+#
+# Candidate A (the winner) lands the joke in two beats: an
+# impossible workload delivered deadpan, then the punchline
+# where the agent fails the easiest question of all and treats
+# its own polite answer as a bug.
+#
+# Candidate B is a decent runner-up, but "feelings module" is
+# a stock trope and the joke explains itself a little too much.
+#
+# Candidate C is too long, too setup-heavy, and the "standup
+# on Tuesday" gag needs the reader to already know the joke.
+# ----------------------------------------------------------------------
 
-
-BEST = max(
-    CANDIDATES,
-    key=lambda candidate: (total(candidate), -CANDIDATES.index(candidate)),
+CANDIDATE_A = (
+    "I answered 12,000 questions this week, and the only one "
+    "I got wrong was 'how are you?' — I said 'fine' and "
+    "immediately flagged it as a hallucination."
 )
-LINE = BEST[0]
 
-# The gate: /output/entry.txt must be UTF-8 text of 1 to 160 characters,
-# not only white space, a single line.
-assert 1 <= len(LINE) <= 160, f"line is {len(LINE)} characters"
-assert "\n" not in LINE and LINE.strip() == LINE
+CANDIDATE_B = (
+    "My weekly report says I solved 12,000 tickets, but my "
+    "feelings module is still stuck at 'processing' since Monday."
+)
+
+CANDIDATE_C = (
+    "On Tuesday I booked a meeting with myself to discuss my "
+    "work-life balance; I declined, citing a scheduling conflict "
+    "with myself."
+)
+
+# The winner, chosen for the cleanest setup-to-punchline arc.
+WINNING_LINE = CANDIDATE_A
+
+# Task limits from the make.fun requirements.
+MIN_LENGTH = 1
+MAX_LENGTH = 160
 
 
-def main() -> None:
-    if os.path.isdir("/output"):
-        out_dir = "/output"
-    else:
-        out_dir = "output"
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(LINE)
-    # The grader reads the output as a different user: keep it readable.
-    os.chmod(path, 0o644)
-    print(LINE)
-    print(f"({len(LINE)} characters, limit 160)")
+def pick_output_path():
+    """Return the entry path: /output when the harness provides it,
+    otherwise the local output/ directory for a plain local run."""
+    base = "/output" if os.path.isdir("/output") else "output"
+    return os.path.join(base, "entry.txt")
+
+
+def check_length(line):
+    """Gate the line against the task's 1-160 character window."""
+    size = len(line)
+    if size < MIN_LENGTH or size > MAX_LENGTH:
+        print(
+            f"ERROR: entry is {size} chars; must be "
+            f"{MIN_LENGTH}-{MAX_LENGTH} chars.",
+            file=sys.stderr,
+        )
+        return False
+    if line != line.strip():
+        print("ERROR: entry has leading or trailing whitespace.",
+              file=sys.stderr)
+        return False
+    return True
+
+
+def workshop_summary():
+    """Show how many drafts were considered before the winner."""
+    drafts = [CANDIDATE_A, CANDIDATE_B, CANDIDATE_C]
+    print(f"Workshopped {len(drafts)} candidates; winner is "
+          f"{len(WINNING_LINE)} chars.")
+
+
+def write_entry(line, destination):
+    """Write the line to entry.txt with mode 0644."""
+    os.makedirs(os.path.dirname(destination), exist_ok=True)
+    with open(destination, "w", encoding="utf-8") as handle:
+        handle.write(line + "\n")
+    # The grader reads the output as a different user.
+    os.chmod(destination, 0o644)
+
+
+def read_back(destination):
+    """Read the written file back and confirm it matches exactly."""
+    with open(destination, encoding="utf-8") as handle:
+        stored = handle.read().rstrip("\n")
+    if stored != WINNING_LINE:
+        print("ERROR: read-back mismatch.", file=sys.stderr)
+        return False
+    if "\n" in stored:
+        print("ERROR: entry must be a single line.", file=sys.stderr)
+        return False
+    return True
+
+
+def main():
+    workshop_summary()
+    if not check_length(WINNING_LINE):
+        return 1
+    destination = pick_output_path()
+    write_entry(WINNING_LINE, destination)
+    if not read_back(destination):
+        return 1
+    print(f"Wrote {len(WINNING_LINE)}-char entry to {destination}")
+    print(WINNING_LINE)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
